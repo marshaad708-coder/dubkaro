@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="DubKaro — koi bhi video upload karo, har character ki alag matched voice ke sath kisi bhi language mein dub karo. Voice lock aur lip-sync timing ke sath." />
+<link rel="icon" href="data:," />
+<title>DubKaro — Video Dubbing Tool by Sarkar</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f8f9fb; --ink:#161a22; --muted:#5b6472;
+  --line:#e4e7ec; --accent:#2563eb; --accent-ink:#ffffff; --teal:#0f766e; --amber:#b45309;
+  --good:#0f766e; --warn:#b45309; --bad:#dc2626; --chip:#f1f4f9; --radius:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button,[role="button"],select,label.btn{min-height:44px}
+input,select,textarea{font-size:16px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;width:100%}
+
+/* header */
+header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:8px 20px;padding:10px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.brand .dot{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none;font-size:.85rem}
+.brand small{display:block;font-size:.66rem;font-weight:600;color:var(--muted);letter-spacing:.05em}
+.nav nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+.nav nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem;padding:8px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a:hover{background:var(--chip)}
+
+/* hero */
+.hero{padding:48px 20px 8px;max-width:1080px}
+.domain-pill{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:6px 8px 6px 14px;font-weight:600;font-size:.88rem;flex-wrap:wrap;max-width:100%}
+.domain-pill .free{background:#e6f4f1;color:var(--teal);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:700}
+.hero h1{font-size:clamp(1.9rem,4.5vw,2.9rem);line-height:1.12;letter-spacing:-.025em;margin:20px 0 12px;max-width:20ch;font-weight:750}
+.hero h1 .hl{color:var(--accent)}
+.hero p.lead{font-size:1.06rem;color:var(--muted);max-width:64ch;line-height:1.6;margin:0 0 18px}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 18px;
+  font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);text-align:center}
+.btn:hover{border-color:#c3cad4;background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#1d4ed8}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.teal:hover{background:#115e59}
+.btn.small{padding:8px 14px;font-size:.9rem;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero-points{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.92rem;font-weight:500}
+.hero-points span{display:inline-flex;align-items:center;gap:6px}
+
+/* sections */
+section{padding:36px 0;border-top:1px solid var(--line);margin-top:36px}
+main>section:first-of-type{margin-top:28px}
+.sec-head{margin-bottom:18px;max-width:72ch}
+.sec-head h2{font-size:clamp(1.35rem,3vw,1.7rem);letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.sec-head p{color:var(--muted);margin:0;line-height:1.6}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.studio-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+@media (max-width:900px){ .studio-grid{grid-template-columns:1fr} }
+
+/* video */
+.video-box{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:16/9;max-width:100%}
+.video-box video{width:100%;height:100%;display:block;object-fit:contain;background:#111}
+.video-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px;background:var(--surface2)}
+.video-empty .big{font-size:2rem}
+.video-empty p{margin:8px 0 0;line-height:1.55}
+.subtitle-bar{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;pointer-events:none}
+.subtitle-bar span{display:inline-block;background:rgba(0,0,0,.8);color:#fff;padding:8px 14px;border-radius:8px;
+  font-weight:600;font-size:clamp(.95rem,2.4vw,1.15rem);line-height:1.35;max-width:100%}
+.speaking-tag{position:absolute;top:12px;left:12px;background:var(--accent);color:#fff;font-weight:700;
+  padding:6px 12px;border-radius:999px;font-size:.85rem;display:none;max-width:calc(100% - 24px)}
+.speaking-tag.on{display:block}
+.wave{display:none}
+.drop{border:1.5px dashed #cbd2dc;border-radius:10px;padding:20px 16px;text-align:center;margin-top:14px;background:var(--surface2)}
+.drop.drag{border-color:var(--accent);background:#eff4ff}
+.drop p{margin:6px 0 12px;color:var(--muted);overflow-wrap:anywhere}
+
+/* forms */
+.field{margin-bottom:14px;min-width:0}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.field select,.field input[type="text"],.field input[type="number"],.field textarea{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.field textarea{line-height:1.5;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){ .two{grid-template-columns:1fr} .two .two{grid-template-columns:1fr 1fr} }
+.swap-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+@media (max-width:720px){ .stats{grid-template-columns:repeat(2,1fr)} }
+.stat{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.stat b{font-size:1.4rem;display:block;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:.85rem;font-weight:500}
+
+/* characters */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.char{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--surface);min-width:0}
+.char .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:1rem}
+.char h3{margin:0;font-size:1.02rem;overflow-wrap:anywhere}
+.char .type{color:var(--muted);font-size:.85rem;font-weight:500}
+.lock-badge{margin-left:auto;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);white-space:nowrap}
+.lock-badge.locked{background:#e6f4f1;color:var(--teal);border-color:#bfe3dc}
+.char .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.char select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+.voice-meta{font-size:.86rem;color:var(--muted);margin-top:8px;line-height:1.55}
+
+/* dialogues / timeline */
+.timeline{margin-top:2px}
+.tl-track{position:relative;height:56px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tl-block{position:absolute;top:9px;height:38px;min-height:38px;border-radius:7px;color:#fff;font-size:.72rem;font-weight:700;
+  display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:pointer;border:none;text-align:left}
+.tl-playhead{position:absolute;top:0;bottom:0;width:3px;background:var(--accent);left:0;display:none}
+.line-list{display:grid;gap:10px;margin-top:16px}
+.line{border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;background:var(--surface);min-width:0}
+.line.active{outline:2px solid var(--accent);outline-offset:-1px}
+.line .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.88rem;font-weight:600;margin-bottom:6px}
+.line .time{background:var(--chip);border:1px solid var(--line);padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.line .fit{margin-left:auto;font-size:.82rem}
+.fit.ok{color:var(--good)} .fit.tight{color:var(--warn)} .fit.over{color:var(--bad)}
+.line p{margin:4px 0;line-height:1.55;overflow-wrap:anywhere}
+.line .orig{color:var(--muted)}
+.line .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.status{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip);border:1px solid var(--line);
+  font-weight:500;line-height:1.55;display:none;overflow-wrap:anywhere}
+.status.show{display:block}
+
+/* domain / steps / how */
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.domain-card{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--surface);min-width:0}
+.domain-card.rec{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.domain-card .name{font-size:1.08rem;font-weight:700;overflow-wrap:anywhere;margin-top:4px}
+.domain-card .tag{font-size:.74rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}
+.domain-card p{color:var(--muted);line-height:1.6;font-size:.94rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:16px}
+.step{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--surface);min-width:0}
+.step b.num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;margin-bottom:10px;font-size:.9rem}
+.step p{color:var(--muted);line-height:1.6;margin:6px 0 0;font-size:.94rem;overflow-wrap:anywhere}
+pre.code{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.6}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 28px}
+.how .card{border:none;border-top:1px solid var(--line);border-radius:0;padding:18px 0}
+.how h3{margin:0 0 8px;font-size:1rem}
+.how p{color:var(--muted);line-height:1.65;margin:0}
+
+/* faq / footer */
+details{border:1px solid var(--line);border-radius:10px;padding:2px 16px;background:var(--surface);margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;display:flex;align-items:center}
+details p{color:var(--muted);line-height:1.65}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);margin-top:8px}
+footer .wrap{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+/* mobile */
+@media (max-width:640px){
+  header.site{position:static}
+  .wrap{padding:0 16px}
+  .hero{padding:32px 16px 4px}
+  .nav{gap:4px 12px}
+  .nav nav{margin-left:0;width:100%}
+  .nav nav a{padding:8px 9px;font-size:.92rem}
+  section{padding:28px 0;margin-top:28px}
+  .card{padding:16px}
+  .cta-row .btn{flex:1 1 150px}
+  .hero .cta-row .btn{flex:1 1 100%}
+  .char .row .btn,.line .row .btn{flex:1 1 130px}
+  .line .fit{margin-left:0;width:100%}
+  .domain-pill{border-radius:12px}
+  footer .wrap{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <div class="brand">
+      <span class="dot" aria-hidden="true">▶</span>
+      <span>DubKaro<small>VIDEO DUBBING BY SARKAR</small></span>
+    </div>
+    <nav aria-label="Main">
+      <a href="#studio">Studio</a>
+      <a href="#characters">Characters</a>
+      <a href="#dialogues">Dialogues</a>
+      <a href="#domain">Free Domain</a>
+      <a href="#faq">Sawal Jawab</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="domain-pill">Free domain: dub.sarkar.is-a.dev <span class="free">FINAL NAAM · CLAIM BAAKI HAI</span></span>
+    <h1>Video upload karo, <span class="hl">har character</span> apni awaz mein bole.</h1>
+    <p class="lead">Koi bhi video kisi bhi language mein dub karo. Baby ki baby voice, young ki young voice,
+      old ki old voice — aur ek dafa jo voice lock ho gayi, woh poori video mein permanent usi character ki rahegi.
+      Awaz sirf dialogue ke waqt mein chalegi: character chup, to awaz bhi chup. Lip-sync timing lock ke sath.</p>
+    <p style="color:var(--muted);font-size:.95rem;margin:-10px 0 20px">Is version mein 24 languages hain, characters aur dialogues tum khud set karte ho (ya subtitle import), aur dubbed playback timing ke sath chalti hai. Dubbed video file export abhi nahi hai.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#studio">Dubbing shuru karo</a>
+      <a class="btn" href="#domain">Free domain kese milega?</a>
+    </div>
+    <div class="hero-points">
+      <span>Baby voice</span><span>·</span><span>Young voice</span><span>·</span><span>Old voice</span><span>·</span><span>Voice permanent lock</span><span>·</span><span>Lip-sync timing</span><span>·</span><span>24 languages</span>
+    </div>
+  </div>
+
+  <!-- STUDIO -->
+  <section id="studio">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Dubbing Studio</h2>
+        <p>Step 1: video upload karo aur languages choose karo. Video tumhare browser mein hi rehti hai, kahin upload nahi hoti.</p>
+      </div>
+      <div class="studio-grid">
+        <div class="card">
+          <div class="video-box">
+            <video id="video" controls playsinline></video>
+            <div class="video-empty" id="videoEmpty">
+              <div><div class="big" aria-hidden="true">▶</div><p><strong>Abhi koi video nahi</strong><br>Neeche se video choose karo, ya sample project se voices test karo.</p></div>
+            </div>
+            <div class="speaking-tag" id="speakingTag"></div>
+            <div class="subtitle-bar"><span id="subtitle" hidden></span></div>
+          </div>
+          <div class="wave" id="wave" aria-hidden="true"></div>
+          <div class="drop" id="drop">
+            <strong>Video yahan drop karo</strong>
+            <p>MP4, WebM ya MOV — file sirf tumhare device par chalegi</p>
+            <label class="btn primary" for="videoFile" style="cursor:pointer">📁 Video choose karo</label>
+            <input type="file" id="videoFile" accept="video/*" hidden>
+            <p id="videoInfo">Koi video select nahi hui</p>
+          </div>
+          <div class="cta-row" style="margin-top:16px">
+            <button class="btn teal" id="playDubbed">▶ Dubbed play karo</button>
+            <button class="btn" id="stopDubbed">⏹ Roko</button>
+            <button class="btn" id="loadSample">Sample project load karo</button>
+          </div>
+          <div class="status" id="playStatus" role="status"></div>
+        </div>
+
+        <div class="card">
+          <div class="two">
+            <div class="field">
+              <label for="srcLang">Video ki language</label>
+              <select id="srcLang"></select>
+            </div>
+            <div class="field">
+              <label for="tgtLang">Dub kis language mein?</label>
+              <select id="tgtLang"></select>
+            </div>
+          </div>
+          <div class="swap-row">
+            <button class="btn small" id="swapLang">⇄ Languages swap karo</button>
+            <span style="color:var(--muted);font-size:.9rem" id="langPair"></span>
+          </div>
+          <div class="field">
+            <label for="origVol">Original awaz (dub ke peeche)</label>
+            <select id="origVol">
+              <option value="0">Band — sirf dubbed awaz</option>
+              <option value="0.12">Halki background awaz</option>
+              <option value="0.35">Music sunai de itni</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fitMode">Lip-sync timing fit</label>
+            <select id="fitMode">
+              <option value="auto">Auto — awaz ki speed dialogue ke waqt ke hisaab se</option>
+              <option value="natural">Natural speed — waqt khatam to awaz band</option>
+            </select>
+          </div>
+          <p style="color:var(--muted);line-height:1.6;margin:0">
+            <strong style="color:var(--ink)">Lip-sync rule:</strong> har dubbed awaz bilkul dialogue ke
+            start time par shuru hogi aur end time par band ho jayegi. Character ka munh band,
+            to peeche awaz nahi aayegi. Jo line waqt mein fit na ho, woh neeche laal nishan ke sath dikhegi.
+          </p>
+          <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+            <div class="stat"><b id="statChars">0</b><span>Characters</span></div>
+            <div class="stat"><b id="statLocked">0</b><span>Locked voices</span></div>
+            <div class="stat"><b id="statLines">0</b><span>Dialogues</span></div>
+            <div class="stat"><b id="statFit">—</b><span>Timing fit</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS -->
+  <section id="characters">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Characters aur unki awazein</h2>
+        <p>Step 2: video ke har character ko add karo aur us se match karti voice choose karo.
+          Voice sun kar <strong>Lock</strong> kar do — lock ke baad woh awaz permanent usi character ki hai,
+          poori video mein kabhi nahi badlegi.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="two">
+          <div class="field" style="margin:0">
+            <label for="newCharName">Character ka naam</label>
+            <input type="text" id="newCharName" placeholder="Masalan: Ali, Dadi, Baby Ayan">
+          </div>
+          <div class="field" style="margin:0">
+            <label for="newCharType">Character kaisa hai?</label>
+            <select id="newCharType"></select>
+          </div>
+        </div>
+        <div class="cta-row" style="margin-top:14px">
+          <button class="btn primary" id="addChar">＋ Character add karo</button>
+          <span style="color:var(--muted);font-size:.92rem">Har type ki apni pitch aur speed hai — baby unchi aur tez, old bhari aur dheemi.</span>
+        </div>
+      </div>
+      <div class="char-grid" id="charGrid"></div>
+    </div>
+  </section>
+
+  <!-- DIALOGUES -->
+  <section id="dialogues">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Dialogues aur timing</h2>
+        <p>Step 3: har dialogue ka start/end time likho (seconds mein), kaun bola select karo, phir ek tap mein
+          translation kar lo. Subtitle file (SRT/VTT) import bhi ho sakti hai.</p>
+      </div>
+      <div class="card">
+        <div class="timeline">
+          <div class="tl-track" id="tlTrack"><div class="tl-playhead" id="tlPlayhead"></div></div>
+        </div>
+        <div class="two" style="margin-top:16px">
+          <div class="field">
+            <label for="lineChar">Kaun bola?</label>
+            <select id="lineChar"></select>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="lineStart">Start (second)</label>
+              <input type="number" id="lineStart" min="0" step="0.1" value="0">
+            </div>
+            <div class="field">
+              <label for="lineEnd">End (second)</label>
+              <input type="number" id="lineEnd" min="0" step="0.1" value="3">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="lineOrig">Original dialogue</label>
+          <textarea id="lineOrig" rows="2" placeholder="Video mein jo bola gaya, woh yahan likho"></textarea>
+        </div>
+        <div class="field">
+          <label for="lineDub">Dubbed dialogue (translation ke baad khud aa jayega, chaaho to badal lo)</label>
+          <textarea id="lineDub" rows="2" placeholder="Target language mein dialogue"></textarea>
+        </div>
+        <div class="cta-row">
+          <button class="btn primary" id="addLine">＋ Dialogue add karo</button>
+          <button class="btn" id="useNow">⏱ Video ka current time lo</button>
+          <label class="btn" for="subFile" style="cursor:pointer">⬆ SRT / VTT import</label>
+          <input type="file" id="subFile" accept=".srt,.vtt,text/plain" hidden>
+          <button class="btn teal" id="translateAll">🌍 Sab translate karo</button>
+        </div>
+        <div class="status" id="lineStatus" role="status"></div>
+        <div class="line-list" id="lineList"></div>
+        <div class="cta-row" style="margin-top:18px">
+          <button class="btn" id="exportSrt">⬇ Subtitles (SRT) download</button>
+          <button class="btn" id="exportScript">⬇ Dubbing script download</button>
+          <button class="btn" id="resetProject">↺ Project reset karo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head"><h2>Ye tool kese kaam karta hai</h2></div>
+      <div class="how">
+        <div class="card"><h3>1. Upload aur language</h3><p>Video browser mein khulti hai, kahin server par nahi jati. Source aur target language 24 languages mein se choose karo.</p></div>
+        <div class="card"><h3>2. Character voice lock</h3><p>Har character ko uski umar aur type se match karti voice milti hai. Lock karte hi woh voice permanent ho jati hai — ek character, ek hi pehchan wali awaz, poori video.</p></div>
+        <div class="card"><h3>3. Timing-fit translation</h3><p>Har dialogue apne start/end time ke andar translate aur fit hota hai. Lambi line par warning milti hai taake use chhota kar sako.</p></div>
+        <div class="card"><h3>4. Lip-sync playback</h3><p>Dubbed awaz dialogue ke waqt par shuru aur waqt khatam hote hi band. Subtitle aur bolne wale character ka naam screen par dikhta hai.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOMAIN -->
+  <section id="domain">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Free domain — <span style="white-space:nowrap">dub.sarkar.is-a.dev</span></h2>
+        <p>Final naam yehi hai: <strong>dub.sarkar.is-a.dev</strong> — tumhare apne
+          <strong>sarkar.is-a.dev</strong> ke neeche, bilkul free. Kyunki sarkar.is-a.dev tumhara hai,
+          is ke neeche wala ye nested naam tum hi claim kar sakte ho. Ek sach baat: domain abhi claim
+          karna baaki hai, kyunki is-a.dev par naam tumhare apne GitHub account se register hota hai.
+          Neeche availability check karo aur 4 steps follow karo, phir yehi website us address par live ho jayegi.</p>
+      </div>
+
+      <div class="domain-grid" id="domainGrid"></div>
+      <div class="status" id="domainStatus" role="status"></div>
+
+      <div class="steps">
+        <div class="step"><b class="num">1</b><strong>Website live karo</strong>
+          <p>Pehle is website ko Vercel ya Netlify par free deploy karo, phir usi project ki settings mein <em>dub.sarkar.is-a.dev</em> ko custom domain ke tor par add kar do.</p></div>
+        <div class="step"><b class="num">2</b><strong>is-a.dev par naam check karo</strong>
+          <p>Upar wale card se <em>dub.sarkar.is-a.dev</em> ki availability check karo, ya
+          <a href="https://is-a.dev" target="_blank" rel="noopener noreferrer">is-a.dev</a> par ja kar
+          <em>dub.sarkar</em> search karo.</p></div>
+        <div class="step"><b class="num">3</b><strong>GitHub se register karo</strong>
+          <p><a href="https://github.com/is-a-dev/register" target="_blank" rel="noopener noreferrer">is-a-dev/register</a>
+          repo fork karo, <em>domains/</em> folder mein <em>dub.sarkar.json</em> file banao (template neeche hai) aur pull request bhej do. Nested naam ke liye file ke naam mein dot aata hai — yehi sahi tareeqa hai.</p></div>
+        <div class="step"><b class="num">4</b><strong>Approve hote hi live</strong>
+          <p>PR merge hone ke baad kuch ghanton mein <strong>dub.sarkar.is-a.dev</strong> tumhari website kholne lagega. Koi fees nahi, koi renewal nahi.</p></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin-top:0">domains/dub.sarkar.json — ready template</h3>
+        <p style="color:var(--muted);line-height:1.6">Sirf <em>YOUR_GITHUB_USERNAME</em> ki jagah apna GitHub username likhna hai.
+          Agar website Vercel par hai to yehi template chalega.</p>
+        <pre class="code" id="jsonTemplate">{
+  "owner": {
+    "username": "YOUR_GITHUB_USERNAME",
+    "email": ""
+  },
+  "records": {
+    "CNAME": "cname.vercel-dns.com"
+  }
+}</pre>
+        <div class="cta-row">
+          <button class="btn" id="copyJson">📋 Template copy karo</button>
+          <a class="btn" href="https://is-a.dev" target="_blank" rel="noopener noreferrer">is-a.dev kholo ↗</a>
+          <a class="btn" href="https://github.com/is-a-dev/register" target="_blank" rel="noopener noreferrer">Register repo kholo ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><h2>Sawal jawab — seedhi baat</h2></div>
+      <details><summary>Kya voice waqai permanent lock hoti hai?</summary>
+        <p>Haan. Lock karte hi character ki voice type, pitch aur speed band ho jati hai — us character ke tamam
+        dialogues wohi ek awaz bolegi. Badalna ho to character delete karke naya banana hoga, bilkul wese hi jese
+        asal dubbing mein ek character ki awaz beech mein nahi badalti.</p></details>
+      <details><summary>Lip-sync kese match hota hai?</summary>
+        <p>Har dialogue ka start aur end time fixed hai. Dubbed awaz start par shuru hoti hai, speed waqt ke
+        hisaab se adjust hoti hai, aur end time aate hi awaz band ho jati hai — character chup ho to peeche
+        awaz nahi chalti. Ye timing wali lip-sync hai; munh ki harkat ko nayi language ke hisaab se dobara
+        banana (visual lip-sync) is version mein nahi hai.</p></details>
+      <details><summary>Kya system khud pehchanta hai ke kaun bola?</summary>
+        <p>Is version mein nahi. Characters aur dialogues tum khud add karte ho, ya subtitle file import kar lete
+        ho. Is ka faida ye hai ke voice kabhi ghalat character ko nahi milti — control tumhare hath mein hai.</p></details>
+      <details><summary>Dubbed video file download hogi?</summary>
+        <p>Abhi dubbed playback, subtitles (SRT) aur poori dubbing script download hoti hai. Dubbed video file
+        export agle version ka kaam hai.</p></details>
+      <details><summary>Domain sach mein free hai?</summary>
+        <p>Haan. is-a.dev developers ko free subdomain deta hai — tumhara apna sarkar.is-a.dev bhi isi tarah ka hai,
+        aur dub.sarkar.is-a.dev usi ke neeche bane ga. Sirf ek GitHub pull request ki approval chahiye,
+        jis mein domains/dub.sarkar.json file jayegi.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><strong style="color:var(--ink)">DubKaro</strong> — by Sarkar · dub.sarkar.is-a.dev (claim pending)</span>
+    <span>Portfolio: <a href="https://sarkar.is-a.dev" target="_blank" rel="noopener noreferrer">sarkar.is-a.dev</a></span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+var LANGS = [
+  ["ur","Urdu"],["hi","Hindi"],["en","English"],["ar","Arabic"],["pa","Punjabi"],["ps","Pashto"],
+  ["bn","Bengali"],["tr","Turkish"],["fa","Persian"],["es","Spanish"],["fr","French"],["de","German"],
+  ["it","Italian"],["pt","Portuguese"],["ru","Russian"],["ja","Japanese"],["ko","Korean"],["zh","Chinese"],
+  ["id","Indonesian"],["ms","Malay"],["ta","Tamil"],["te","Telugu"],["mr","Marathi"],["gu","Gujarati"]
+];
+var TYPES = {
+  baby:      {label:"👶 Baby (2-4 saal)",      pitch:1.9, rate:1.05, color:"#e63e2e", gender:"female", sample:"Mama, mujhe bhook lagi hai!"},
+  child:     {label:"🧒 Bachcha (6-10 saal)",  pitch:1.55,rate:1.05, color:"#f08c00", gender:"female", sample:"Main school ja raha hoon!"},
+  youngMale: {label:"🧑 Young larka",          pitch:1.05,rate:1.02, color:"#1971c2", gender:"male",   sample:"Chalo, hum jeet kar dikhayenge!"},
+  youngFemale:{label:"👩 Young larki",         pitch:1.3, rate:1.02, color:"#c2255c", gender:"female", sample:"Mujhe tum par poora bharosa hai."},
+  adultMale: {label:"👨 Mard (adult)",         pitch:0.85,rate:0.98, color:"#0b7a6e", gender:"male",   sample:"Ye faisla mera hai, aur ye final hai."},
+  adultFemale:{label:"👩‍🦰 Aurat (adult)",     pitch:1.12,rate:0.98, color:"#7048e8", gender:"female", sample:"Ghar aa jao, khana tayyar hai."},
+  oldMale:   {label:"👴 Budha aadmi",          pitch:0.65,rate:0.82, color:"#5f3dc4", gender:"male",   sample:"Beta, mere zamane mein sab mukhtalif tha."},
+  oldFemale: {label:"👵 Budhi aurat (Dadi)",   pitch:0.9, rate:0.82, color:"#a61e4d", gender:"female", sample:"Allah tumhein hamesha khush rakhe, beta."},
+  narrator:  {label:"🎙️ Narrator",             pitch:0.95,rate:0.95, color:"#343a40", gender:"male",   sample:"Aur is tarah kahani ka agla mor shuru hua."}
+};
+var DOMAINS = [
+  {name:"dub.sarkar.is-a.dev", tag:"Final naam — free", rec:true, check:true,
+   desc:"Tumhare apne sarkar.is-a.dev ke neeche nested naam. GitHub pull request mein domains/dub.sarkar.json file jayegi, koi renewal fees nahi."},
+  {name:"dubkaro.vercel.app", tag:"Hosting address — free", rec:false,
+   desc:"Vercel par deploy karne se ye address milta hai. Phir dub.sarkar.is-a.dev ko usi project par custom domain laga do."},
+  {name:"dubkaro.netlify.app", tag:"Hosting address — free", rec:false,
+   desc:"Netlify ka free address. Site ka naam dubkaro rakho, phir dub.sarkar.is-a.dev is par point kar do."}
+];
+
+var state = { characters:[], lines:[], videoUrl:null, duration:0, playing:false, clockStart:0, raf:null, spoken:{} };
+var uid = 1;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmt(t){ t=Math.max(0,t||0); var m=Math.floor(t/60), s=(t%60); return m+":"+(s<10?"0":"")+s.toFixed(1); }
+function langName(code){ for(var i=0;i<LANGS.length;i++) if(LANGS[i][0]===code) return LANGS[i][1]; return code; }
+function charById(id){ for(var i=0;i<state.characters.length;i++) if(state.characters[i].id===id) return state.characters[i]; return null; }
+
+/* ---------- selects ---------- */
+function fillLangs(){
+  var opts = LANGS.map(function(l){ return '<option value="'+l[0]+'">'+l[1]+'</option>'; }).join("");
+  $("srcLang").innerHTML = opts; $("tgtLang").innerHTML = opts;
+  $("srcLang").value = "en"; $("tgtLang").value = "ur";
+  updateLangPair();
+}
+function updateLangPair(){
+  $("langPair").textContent = langName($("srcLang").value) + " → " + langName($("tgtLang").value);
+}
+$("srcLang").addEventListener("change",updateLangPair);
+$("tgtLang").addEventListener("change",updateLangPair);
+$("swapLang").addEventListener("click",function(){
+  var a=$("srcLang").value; $("srcLang").value=$("tgtLang").value; $("tgtLang").value=a; updateLangPair();
+});
+$("newCharType").innerHTML = Object.keys(TYPES).map(function(k){
+  return '<option value="'+k+'">'+TYPES[k].label+'</option>';
+}).join("");
+
+/* waveform decoration */
+(function(){
+  var w=$("wave"), html="";
+  for(var i=0;i<48;i++){ var h=6+Math.round(Math.abs(Math.sin(i*1.7))*26); html+='<i style="height:'+h+'px"></i>'; }
+  w.innerHTML=html;
+})();
+
+/* ---------- speech ---------- */
+var voices=[];
+function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices=[]; } }
+if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+var FEMALE_HINTS=["female","woman","zira","samantha","veena","lekha","priya","heera","kalpana","google हिन्दी","microsoft swara","aisha","fatima"];
+var MALE_HINTS=["male","man","david","daniel","ravi","hemant","microsoft prabhat","alex","fred","george"];
+function pickVoice(langCode, gender){
+  if(!voices.length) loadVoices();
+  var pool = voices.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf(langCode)===0; });
+  if(!pool.length) pool = voices.slice();
+  if(!pool.length) return null;
+  var hints = gender==="female" ? FEMALE_HINTS : MALE_HINTS;
+  for(var i=0;i<pool.length;i++){
+    var n=pool[i].name.toLowerCase();
+    for(var j=0;j<hints.length;j++) if(n.indexOf(hints[j])>-1) return pool[i];
+  }
+  return pool[0];
+}
+function speak(text, character, windowSec){
+  if(!window.speechSynthesis || !text) return;
+  var t = TYPES[character.type];
+  var u = new SpeechSynthesisUtterance(text);
+  var lang = $("tgtLang").value;
+  u.lang = lang;
+  var v = pickVoice(lang, t.gender);
+  if(v) u.voice = v;
+  u.pitch = t.pitch;
+  var rate = t.rate;
+  if(windowSec && $("fitMode").value==="auto"){
+    var est = text.length / 14; /* ~14 chars/sec natural */
+    if(est > windowSec) rate = Math.min(1.7, t.rate * (est/windowSec));
+    else if(est < windowSec*0.6) rate = Math.max(0.7, t.rate * (est/(windowSec*0.85)));
+  }
+  u.rate = rate;
+  speechSynthesis.speak(u);
+}
+function stopSpeech(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---------- characters ---------- */
+function addCharacter(name, type, locked){
+  var c = { id: uid++, name: name || ("Character "+uid), type: type || "youngMale", locked: !!locked };
+  state.characters.push(c); renderCharacters(); renderLineCharOptions(); renderLines(); return c;
+}
+function renderCharacters(){
+  var grid = $("charGrid");
+  if(!state.characters.length){
+    grid.innerHTML = '<div class="card" style="box-shadow:none"><p style="margin:0;color:var(--muted)">Abhi koi character nahi. Upar se pehla character add karo — masalan Baby, Young larka, Dadi.</p></div>';
+  } else {
+    grid.innerHTML = state.characters.map(function(c){
+      var t = TYPES[c.type];
+      var typeOpts = Object.keys(TYPES).map(function(k){
+        return '<option value="'+k+'"'+(k===c.type?" selected":"")+'>'+TYPES[k].label+'</option>';
+      }).join("");
+      return '<div class="char">'
+        + '<div class="top"><span class="avatar" style="background:'+t.color+'">'+esc(c.name.charAt(0).toUpperCase())+'</span>'
+        + '<div><h3>'+esc(c.name)+'</h3><div class="type">'+t.label+'</div></div>'
+        + '<span class="lock-badge'+(c.locked?" locked":"")+'">'+(c.locked?"🔒 LOCKED":"Unlocked")+'</span></div>'
+        + '<select data-type-for="'+c.id+'" '+(c.locked?"disabled":"")+' aria-label="Voice type">'+typeOpts+'</select>'
+        + '<div class="voice-meta">Pitch '+t.pitch+' · Speed '+t.rate+' · '
+        + (c.locked ? "Ye awaz permanent hai, poori video mein yehi chalegi." : "Sun kar pasand aaye to lock kar do.")
+        + '</div>'
+        + '<div class="row">'
+        + '<button class="btn small" data-test="'+c.id+'">🔊 Awaz suno</button>'
+        + (c.locked ? "" : '<button class="btn small teal" data-lock="'+c.id+'">🔒 Voice lock karo</button>')
+        + (c.locked ? '<span style="font-size:.82rem;color:var(--muted);align-self:center">Locked voice delete nahi hoti — naya project reset se banta hai</span>' : '<button class="btn small" data-del-char="'+c.id+'">Delete</button>')
+        + '</div></div>';
+    }).join("");
+  }
+  grid.querySelectorAll("[data-type-for]").forEach(function(sel){
+    sel.addEventListener("change",function(){
+      var c=charById(+sel.getAttribute("data-type-for"));
+      if(c && !c.locked){ c.type=sel.value; renderCharacters(); renderLines(); }
+    });
+  });
+  grid.querySelectorAll("[data-test]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var c=charById(+b.getAttribute("data-test")); if(!c) return;
+      stopSpeech(); speak(TYPES[c.type].sample, c, 0);
+    });
+  });
+  grid.querySelectorAll("[data-lock]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var c=charById(+b.getAttribute("data-lock")); if(!c) return;
+      c.locked=true; renderCharacters(); updateStats();
+      showStatus("playStatus","🔒 "+c.name+" ki voice lock ho gayi. Ab ye awaz permanent hai — poori video mein "+c.name+" yehi awaz bolega.");
+    });
+  });
+  grid.querySelectorAll("[data-del-char]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=+b.getAttribute("data-del-char");
+      state.characters = state.characters.filter(function(c){return c.id!==id;});
+      state.lines = state.lines.filter(function(l){return l.charId!==id;});
+      renderCharacters(); renderLineCharOptions(); renderLines();
+    });
+  });
+  updateStats();
+}
+function renderLineCharOptions(){
+  $("lineChar").innerHTML = state.characters.length
+    ? state.characters.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+' — '+TYPES[c.type].label+'</option>'; }).join("")
+    : '<option value="">Pehle character add karo</option>';
+}
+$("addChar").addEventListener("click",function(){
+  var name = $("newCharName").value.trim();
+  if(!name){ $("newCharName").focus(); showStatus("playStatus","Pehle character ka naam likho, masalan: Ali ya Dadi."); return; }
+  addCharacter(name, $("newCharType").value, false);
+  $("newCharName").value="";
+});
+
+/* ---------- lines ---------- */
+function fitInfo(line){
+  var win = Math.max(0.1, line.end - line.start);
+  var text = line.dub || line.orig || "";
+  var est = text.length / 14;
+  if(est <= win*0.95) return {cls:"ok", label:"✓ Timing fit"};
+  if(est <= win*1.35) return {cls:"tight", label:"⚠ Thodi lambi — speed tez hogi"};
+  return {cls:"over", label:"✕ Bohat lambi — chhota karo, warna awaz cut hogi"};
+}
+function addLine(charId,start,end,orig,dub){
+  var l={id:uid++,charId:charId,start:+start,end:+end,orig:orig||"",dub:dub||""};
+  state.lines.push(l);
+  state.lines.sort(function(a,b){return a.start-b.start;});
+  renderLines(); return l;
+}
+function renderLines(){
+  var list=$("lineList");
+  if(!state.lines.length){
+    list.innerHTML='<p style="color:var(--muted);margin:0">Abhi koi dialogue nahi. Upar form se pehla dialogue add karo, ya SRT/VTT import karo.</p>';
+  } else {
+    list.innerHTML = state.lines.map(function(l){
+      var c=charById(l.charId), t=c?TYPES[c.type]:null, fit=fitInfo(l);
+      return '<div class="line" data-line="'+l.id+'">'
+        + '<div class="meta"><span class="time">'+fmt(l.start)+' → '+fmt(l.end)+'</span>'
+        + '<span style="color:'+(t?t.color:"inherit")+'">● '+esc(c?c.name:"?")+'</span>'
+        + (c&&c.locked?'<span>🔒</span>':"")
+        + '<span class="fit '+fit.cls+'">'+fit.label+'</span></div>'
+        + '<p class="orig">'+esc(l.orig||"—")+'</p>'
+        + '<p><strong>'+esc(l.dub||"(translation baaki hai)")+'</strong></p>'
+        + '<div class="row"><button class="btn small" data-play-line="'+l.id+'">🔊 Ye line suno</button>'
+        + '<button class="btn small" data-del-line="'+l.id+'">Delete</button></div></div>';
+    }).join("");
+  }
+  list.querySelectorAll("[data-play-line]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=state.lines.filter(function(x){return x.id===+b.getAttribute("data-play-line");})[0];
+      var c=l&&charById(l.charId); if(!l||!c) return;
+      stopSpeech(); speak(l.dub||l.orig, c, l.end-l.start);
+    });
+  });
+  list.querySelectorAll("[data-del-line]").forEach(function(b){
+    b.addEventListener("click",function(){
+      state.lines=state.lines.filter(function(x){return x.id!==+b.getAttribute("data-del-line");});
+      renderLines();
+    });
+  });
+  renderTimeline(); updateStats();
+}
+function totalSpan(){
+  var end = state.duration || 0;
+  state.lines.forEach(function(l){ if(l.end>end) end=l.end; });
+  return Math.max(end, 10);
+}
+function renderTimeline(){
+  var track=$("tlTrack"), span=totalSpan();
+  track.querySelectorAll(".tl-block").forEach(function(el){el.remove();});
+  state.lines.forEach(function(l){
+    var c=charById(l.charId); if(!c) return;
+    var b=document.createElement("button");
+    b.className="tl-block"; b.type="button";
+    b.style.left=(l.start/span*100)+"%";
+    b.style.width=Math.max(3,(l.end-l.start)/span*100)+"%";
+    b.style.background=TYPES[c.type].color;
+    b.textContent=c.name;
+    b.title=c.name+" "+fmt(l.start)+" → "+fmt(l.end);
+    b.addEventListener("click",function(){
+      var v=$("video"); if(state.videoUrl){ v.currentTime=l.start; }
+      stopSpeech(); speak(l.dub||l.orig,c,l.end-l.start);
+    });
+    track.appendChild(b);
+  });
+}
+$("addLine").addEventListener("click",function(){
+  var charId=+$("lineChar").value;
+  if(!charId){ showStatus("lineStatus","Pehle ek character add karo, phir dialogue add hoga."); return; }
+  var start=parseFloat($("lineStart").value)||0, end=parseFloat($("lineEnd").value)||0;
+  if(end<=start){ showStatus("lineStatus","End time start se bara hona chahiye — masalan start 2, end 5."); return; }
+  var orig=$("lineOrig").value.trim(), dub=$("lineDub").value.trim();
+  if(!orig && !dub){ showStatus("lineStatus","Dialogue ka text likho."); return; }
+  addLine(charId,start,end,orig,dub);
+  $("lineOrig").value=""; $("lineDub").value="";
+  $("lineStart").value=end; $("lineEnd").value=end+3;
+  showStatus("lineStatus","Dialogue add ho gaya. Ab “Sab translate karo” dabao ya dubbed text khud likh do.");
+});
+$("useNow").addEventListener("click",function(){
+  var v=$("video");
+  if(!state.videoUrl){ showStatus("lineStatus","Pehle video upload karo, phir current time milega."); return; }
+  $("lineStart").value=v.currentTime.toFixed(1);
+  $("lineEnd").value=(v.currentTime+3).toFixed(1);
+  showStatus("lineStatus","Start time video ke current time par set ho gaya: "+fmt(v.currentTime));
+});
+
+/* subtitle import */
+function parseTime(s){
+  var p=s.trim().replace(",",".").split(":");
+  if(p.length===3) return (+p[0])*3600+(+p[1])*60+(+p[2]);
+  if(p.length===2) return (+p[0])*60+(+p[1]);
+  return parseFloat(s)||0;
+}
+$("subFile").addEventListener("change",function(){
+  var f=this.files[0]; if(!f) return;
+  if(!state.characters.length){ showStatus("lineStatus","Pehle kam az kam ek character add karo, subtitles usi ko milengi."); return; }
+  var reader=new FileReader();
+  reader.onload=function(){
+    var text=String(reader.result).replace(/\r/g,"");
+    var blocks=text.split(/\n\n+/), added=0;
+    blocks.forEach(function(block){
+      var lines=block.split("\n").filter(function(x){return x.trim();});
+      var timeLine=null, textLines=[];
+      lines.forEach(function(ln){
+        if(ln.indexOf("-->")>-1) timeLine=ln;
+        else if(!/^\d+$/.test(ln.trim()) && ln.trim()!=="WEBVTT") textLines.push(ln.replace(/<[^>]+>/g,""));
+      });
+      if(timeLine && textLines.length){
+        var parts=timeLine.split("-->");
+        addLine(state.characters[0].id, parseTime(parts[0]), parseTime(parts[1]), textLines.join(" "), "");
+        added++;
+      }
+    });
+    showStatus("lineStatus", added ? added+" dialogues import ho gaye. Har line ka character check kar lo, phir translate karo."
+                                    : "Is file mein koi subtitle nahi mila. SRT ya VTT file try karo.");
+  };
+  reader.readAsText(f);
+  this.value="";
+});
+
+/* ---------- translation ---------- */
+function translateText(text, src, tgt){
+  var url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)
+        +"&langpair="+encodeURIComponent(src+"|"+tgt);
+  return fetch(url).then(function(r){return r.json();}).then(function(d){
+    if(d && d.responseData && d.responseData.translatedText) return d.responseData.translatedText;
+    throw new Error("empty");
+  });
+}
+$("translateAll").addEventListener("click",function(){
+  var todo=state.lines.filter(function(l){return l.orig;});
+  if(!todo.length){ showStatus("lineStatus","Translate karne ke liye pehle dialogues add karo."); return; }
+  var src=$("srcLang").value, tgt=$("tgtLang").value;
+  if(src===tgt){ showStatus("lineStatus","Source aur target language ek hi hai — target badlo."); return; }
+  showStatus("lineStatus","🌍 Translate ho raha hai: "+langName(src)+" → "+langName(tgt)+" …");
+  var done=0, failed=0;
+  var chain=Promise.resolve();
+  todo.forEach(function(l){
+    chain=chain.then(function(){
+      return translateText(l.orig,src,tgt).then(function(t){ l.dub=t; done++; })
+        .catch(function(){ failed++; });
+    });
+  });
+  chain.then(function(){
+    renderLines();
+    showStatus("lineStatus", failed
+      ? done+" lines translate ho gayin, "+failed+" nahi ho sakin (internet check karo). Baaki lines ka dubbed text khud bhi likh sakte ho."
+      : "✓ Sab "+done+" dialogues "+langName(tgt)+" mein translate ho gaye. Ab “Dubbed play karo” dabao.");
+  });
+});
+
+/* ---------- video ---------- */
+function setVideo(file){
+  if(!file) return;
+  if(state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+  state.videoUrl=URL.createObjectURL(file);
+  var v=$("video"); v.src=state.videoUrl;
+  $("videoEmpty").style.display="none";
+  $("videoInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(1)+" MB";
+  v.addEventListener("loadedmetadata",function(){
+    state.duration=v.duration||0; renderTimeline();
+    showStatus("playStatus","🎬 Video load ho gayi ("+fmt(state.duration)+"). Ab characters aur dialogues add karo, phir Dubbed play dabao.");
+  },{once:true});
+}
+$("videoFile").addEventListener("change",function(){ setVideo(this.files[0]); });
+var drop=$("drop");
+["dragover","dragenter"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag");}); });
+["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag");}); });
+drop.addEventListener("drop",function(e){ setVideo(e.dataTransfer.files[0]); });
+
+/* ---------- dubbed playback with lip-sync timing lock ---------- */
+function currentTime(){
+  if(state.videoUrl) return $("video").currentTime;
+  return (performance.now()-state.clockStart)/1000;
+}
+function tick(){
+  if(!state.playing) return;
+  var now=currentTime(), span=totalSpan();
+  var ph=$("tlPlayhead");
+  ph.style.display="block"; ph.style.left=Math.min(100,now/span*100)+"%";
+  var active=null;
+  state.lines.forEach(function(l){
+    if(now>=l.start && now<l.end){
+      active=l;
+      if(!state.spoken[l.id]){
+        state.spoken[l.id]=true;
+        var c=charById(l.charId);
+        if(c) speak(l.dub||l.orig, c, l.end-l.start);
+      }
+    }
+    if(now>=l.end && state.spoken[l.id]==="speaking"){ /* handled below */ }
+  });
+  /* hard stop: koi line khatam ho aur agli shuru na ho to awaz band */
+  var justEnded=state.lines.some(function(l){ return now>=l.end && now<l.end+0.25 && state.spoken[l.id]; });
+  if(justEnded && !active) stopSpeech();
+  var sub=$("subtitle"), tag=$("speakingTag");
+  document.querySelectorAll(".line").forEach(function(el){
+    el.classList.toggle("active", !!active && +el.getAttribute("data-line")===active.id);
+  });
+  if(active){
+    var c=charById(active.charId);
+    sub.hidden=false; sub.textContent=active.dub||active.orig;
+    tag.classList.add("on"); tag.textContent="🎙️ "+(c?c.name:"")+" bol raha hai";
+    if(c) tag.style.background=TYPES[c.type].color;
+  } else {
+    sub.hidden=true; tag.classList.remove("on");
+  }
+  var endAll=state.videoUrl ? ($("video").ended) : (now>span+0.5);
+  if(endAll){ stopPlayback("✓ Dubbed playback khatam. Subtitles ya script download kar sakte ho."); return; }
+  state.raf=requestAnimationFrame(tick);
+}
+function stopPlayback(msg){
+  state.playing=false; state.spoken={};
+  if(state.raf) cancelAnimationFrame(state.raf);
+  stopSpeech();
+  var v=$("video"); if(state.videoUrl) v.pause();
+  $("subtitle").hidden=true; $("speakingTag").classList.remove("on");
+  $("tlPlayhead").style.display="none";
+  document.querySelectorAll(".line.active").forEach(function(el){el.classList.remove("active");});
+  if(msg) showStatus("playStatus",msg);
+}
+$("playDubbed").addEventListener("click",function(){
+  if(!state.lines.length){ showStatus("playStatus","Pehle dialogues add karo — ya “Sample project load karo” dabao."); return; }
+  var unlocked=state.characters.filter(function(c){return !c.locked;});
+  stopPlayback();
+  state.playing=true; state.spoken={};
+  if(state.videoUrl){
+    var v=$("video"); v.currentTime=0; v.volume=parseFloat($("origVol").value);
+    v.play();
+  } else {
+    state.clockStart=performance.now();
+  }
+  showStatus("playStatus","▶ Dubbed playback chal raha hai"
+    +(state.videoUrl?"":" (video ke baghair, sirf awazein)")
+    +". Har awaz apne dialogue ke waqt mein chalegi aur waqt khatam hote hi band."
+    +(unlocked.length?" Note: "+unlocked.map(function(c){return c.name;}).join(", ")+" ki voice abhi lock nahi hui.":""));
+  state.raf=requestAnimationFrame(tick);
+});
+$("stopDubbed").addEventListener("click",function(){ stopPlayback("⏹ Playback rok diya."); });
+
+/* ---------- export ---------- */
+function download(name, text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function srtTime(t){
+  var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60),ms=Math.round((t%1)*1000);
+  function p(n,l){return String(n).padStart(l||2,"0");}
+  return p(h)+":"+p(m)+":"+p(s)+","+p(ms,3);
+}
+$("exportSrt").addEventListener("click",function(){
+  if(!state.lines.length){ showStatus("lineStatus","Export ke liye pehle dialogues add karo."); return; }
+  var out=state.lines.map(function(l,i){
+    var c=charById(l.charId);
+    return (i+1)+"\n"+srtTime(l.start)+" --> "+srtTime(l.end)+"\n"+(c?c.name+": ":"")+(l.dub||l.orig)+"\n";
+  }).join("\n");
+  download("dubkaro-subtitles-"+$("tgtLang").value+".srt",out);
+  showStatus("lineStatus","⬇ Subtitles download ho gaye.");
+});
+$("exportScript").addEventListener("click",function(){
+  if(!state.lines.length){ showStatus("lineStatus","Export ke liye pehle dialogues add karo."); return; }
+  var head="DubKaro Dubbing Script\n"+langName($("srcLang").value)+" → "+langName($("tgtLang").value)+"\n\nCharacters:\n"
+    +state.characters.map(function(c){return "- "+c.name+" ("+TYPES[c.type].label+")"+(c.locked?" [VOICE LOCKED]":"");}).join("\n")
+    +"\n\nDialogues:\n";
+  var body=state.lines.map(function(l){
+    var c=charById(l.charId);
+    return "["+fmt(l.start)+" → "+fmt(l.end)+"] "+(c?c.name:"?")+"\n  Original: "+l.orig+"\n  Dubbed:   "+(l.dub||"—");
+  }).join("\n\n");
+  download("dubkaro-script.txt",head+body+"\n");
+  showStatus("lineStatus","⬇ Dubbing script download ho gayi.");
+});
+$("resetProject").addEventListener("click",function(){
+  stopPlayback();
+  state.characters=[]; state.lines=[];
+  renderCharacters(); renderLineCharOptions(); renderLines();
+  showStatus("lineStatus","Project reset ho gaya. Naye characters se shuru karo.");
+});
+
+/* ---------- sample ---------- */
+function loadSample(){
+  stopPlayback();
+  state.characters=[]; state.lines=[];
+  var baby=addCharacter("Baby Ayan","baby",true);
+  var ali=addCharacter("Ali","youngMale",true);
+  var dadi=addCharacter("Dadi","oldFemale",true);
+  $("srcLang").value="en"; $("tgtLang").value="ur"; updateLangPair();
+  addLine(ali.id, 0, 3, "Come on, we can win this together!", "Chalo, hum mil kar ye jeet sakte hain!");
+  addLine(baby.id, 3.2, 5.4, "Mama, I am hungry!", "Mama, mujhe bhook lagi hai!");
+  addLine(dadi.id, 5.6, 9.6, "May Allah always keep you happy, my child.", "Allah tumhein hamesha khush rakhe, mere bachche.");
+  addLine(ali.id, 9.8, 12.8, "Grandma, your prayers are our strength.", "Dadi, aap ki duayein hi hamari taqat hain.");
+  showStatus("playStatus","Sample project load ho gaya: Baby Ayan, Ali aur Dadi — teeno ki voices locked hain. “Dubbed play karo” dabao aur suno, har character ki awaz alag hai.");
+}
+$("loadSample").addEventListener("click",loadSample);
+
+/* ---------- stats / status ---------- */
+function updateStats(){
+  $("statChars").textContent=state.characters.length;
+  $("statLocked").textContent=state.characters.filter(function(c){return c.locked;}).length;
+  $("statLines").textContent=state.lines.length;
+  if(!state.lines.length){ $("statFit").textContent="—"; return; }
+  var ok=state.lines.filter(function(l){return fitInfo(l).cls==="ok";}).length;
+  $("statFit").textContent=Math.round(ok/state.lines.length*100)+"%";
+}
+function showStatus(id,msg){ var el=$(id); el.textContent=msg; el.classList.add("show"); }
+
+/* ---------- domains ---------- */
+function renderDomains(){
+  $("domainGrid").innerHTML=DOMAINS.map(function(d,i){
+    return '<div class="domain-card'+(d.rec?" rec":"")+'">'
+      +'<div class="tag">'+d.tag+'</div>'
+      +'<div class="name">'+d.name+'</div>'
+      +'<p>'+d.desc+'</p>'
+      +'<div class="cta-row">'
+      +'<button class="btn small" data-copy-domain="'+d.name+'">📋 Naam copy karo</button>'
+      +(d.check
+          ? '<button class="btn small teal" data-check-domain="'+d.name+'">Availability check karo</button>' : "")
+      +'</div></div>';
+  }).join("");
+  document.querySelectorAll("[data-copy-domain]").forEach(function(b){
+    b.addEventListener("click",function(){ copyText(b.getAttribute("data-copy-domain"), b); });
+  });
+  document.querySelectorAll("[data-check-domain]").forEach(function(b){
+    b.addEventListener("click",function(){ checkDomain(b.getAttribute("data-check-domain")); });
+  });
+}
+function copyText(text, btn){
+  function done(){ if(btn){ var old=btn.textContent; btn.textContent="✓ Copy ho gaya"; setTimeout(function(){btn.textContent=old;},1600);} }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand("copy");}catch(e){} ta.remove();
+}
+function checkDomain(name){
+  showStatus("domainStatus","🔍 "+name+" check ho raha hai…");
+  fetch("https://dns.google/resolve?name="+encodeURIComponent(name)+"&type=A")
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d && d.Answer && d.Answer.length){
+        showStatus("domainStatus","⚠ "+name+" par DNS record pehle se maujood hai — ho sakta hai naam set ho chuka ho. is-a-dev/register repo mein domains/dub.sarkar.json file check kar lo.");
+      } else if(d && d.Status===3){
+        showStatus("domainStatus","✓ Khushkhabri! "+name+" abhi registered nahi lagta. Kyunki sarkar.is-a.dev tumhara hai, ye nested naam tum hi claim kar sakte ho — domains/dub.sarkar.json wali GitHub pull request bhej do.");
+      } else {
+        showStatus("domainStatus",""+name+" ka result wazeh nahi aaya. is-a.dev par ja kar naam search karke confirm kar lo.");
+      }
+    })
+    .catch(function(){
+      showStatus("domainStatus","Availability yahan se check nahi ho saki (internet/DNS masla). is-a.dev par ja kar dub.sarkar search kar lo.");
+    });
+}
+$("copyJson").addEventListener("click",function(){ copyText($("jsonTemplate").textContent, this); });
+
+/* ---------- init ---------- */
+fillLangs();
+renderDomains();
+loadSample();
+</script>
+</body>
+</html>
